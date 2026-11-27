@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
 
@@ -37,6 +37,15 @@ const sarabun = localFont({
 export const metadata: Metadata = {
   title: 'Notre CAP',
   description: 'Le projet de la caravane Pionniers-Caravelles : tâches, rôles, points et badges.',
+  applicationName: 'Notre CAP',
+  appleWebApp: { capable: true, title: 'Notre CAP', statusBarStyle: 'black-translucent' },
+  icons: { icon: '/icone-192.png', apple: '/apple-touch-icon.png' },
+}
+
+export const viewport: Viewport = {
+  // Le contenu passe sous l'encoche ; les marges de sécurité (safe-area) le protègent.
+  viewportFit: 'cover',
+  themeColor: '#f4f7fa',
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

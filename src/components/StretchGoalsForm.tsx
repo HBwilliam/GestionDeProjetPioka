@@ -1,10 +1,9 @@
 'use client'
 
 import { useActionState, useState } from 'react'
-import { setStretchGoalsAction } from '@/app/(admin)/parametres/actions'
 import { Icone } from '@/components/Icone'
 import { GOALS_MAX, GOAL_LABEL_MAX, type StretchGoal } from '@/lib/domain/stretchGoals'
-import { EMPTY_FORM_STATE } from '@/lib/formState'
+import { EMPTY_FORM_STATE, type FormState } from '@/lib/formState'
 
 interface Ligne {
   key: number
@@ -15,8 +14,14 @@ interface Ligne {
 const enSaisie = (cents: number) => (cents / 100).toFixed(2).replace('.', ',').replace(/,00$/, '')
 
 /** Paliers de la barre des récoltes : un montant, et ce qu'il permet d'offrir. */
-export function StretchGoalsForm({ goals }: { goals: StretchGoal[] }) {
-  const [state, action, pending] = useActionState(setStretchGoalsAction, EMPTY_FORM_STATE)
+export function StretchGoalsForm({
+  goals,
+  action: enregistrer,
+}: {
+  goals: StretchGoal[]
+  action: (prev: FormState, formData: FormData) => Promise<FormState>
+}) {
+  const [state, action, pending] = useActionState(enregistrer, EMPTY_FORM_STATE)
   const [lignes, setLignes] = useState<Ligne[]>(() =>
     goals.length > 0
       ? goals.map((g, i) => ({ key: i, amount: enSaisie(g.amountCents), label: g.label }))

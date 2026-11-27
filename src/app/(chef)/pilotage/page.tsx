@@ -2,6 +2,8 @@ import { PageHeader } from '@/components/PageHeader'
 import Link from 'next/link'
 import { ActionButton } from '@/components/ActionButton'
 import { CouvertureForm } from '@/components/CouvertureForm'
+import { StretchGoalsForm } from '@/components/StretchGoalsForm'
+import { recoltesParCap } from '@/lib/services/recoltesService'
 import { NewProjectForm } from '@/components/NewProjectForm'
 import { SupprimerCap } from '@/components/SupprimerCap'
 import { ProgressBar } from '@/components/ProgressBar'
@@ -12,7 +14,7 @@ import { deletionImpact, listProjects } from '@/lib/services/projectService'
 import { listBoard } from '@/lib/services/taskService'
 import { couvertureUrl } from '@/lib/ui/apparenceBadge'
 import { PHASE_STYLES, phaseProgress } from '@/lib/ui/phases'
-import { archiveAction, deleteAction, launchAction, setPhaseAction } from './actions'
+import { archiveAction, deleteAction, launchAction, setGoalsAction, setPhaseAction } from './actions'
 
 export default async function PilotagePage() {
   await requireChef()
@@ -27,6 +29,8 @@ export default async function PilotagePage() {
     ),
   )
 
+  const recoltes = await recoltesParCap(db, projets)
+
   const impacts = Object.fromEntries(
     await Promise.all(projets.map(async (projet) => [projet.id, await deletionImpact(db, projet.id)] as const)),
   )
@@ -34,8 +38,14 @@ export default async function PilotagePage() {
   /** Couverture et suppression : rangées sous un dépli, pour ne pas les avoir sous le pouce. */
   const gerer = (projet: (typeof projets)[number]) => (
     <details className="mt-3 border-t border-trait pt-2">
-      <summary className="panneau cursor-pointer text-[11px] text-encre-douce">Couverture et suppression</summary>
+      <summary className="panneau cursor-pointer text-[11px] text-encre-douce">
+        Paliers des récoltes, couverture et suppression
+      </summary>
       <div className="mt-3 flex flex-col gap-3">
+        <div>
+          <p className="panneau mb-1 text-[11px] text-encre-douce">Paliers des récoltes</p>
+          <StretchGoalsForm goals={recoltes.get(projet.id)?.goals ?? []} action={setGoalsAction.bind(null, projet.id)} />
+        </div>
         <CouvertureForm projectId={projet.id} actuelle={couvertureUrl(projet)} />
         <div className="flex justify-end">
           <SupprimerCap

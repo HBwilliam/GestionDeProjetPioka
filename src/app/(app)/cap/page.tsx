@@ -5,6 +5,7 @@ import { requireUser } from '@/lib/auth/guard'
 import { db } from '@/lib/db'
 import { PHASES, isChef, type Phase } from '@/lib/domain/types'
 import { listProjects } from '@/lib/services/projectService'
+import { recoltesParCap } from '@/lib/services/recoltesService'
 import { listBoard } from '@/lib/services/taskService'
 import { PHASE_STYLES, phaseProgress } from '@/lib/ui/phases'
 
@@ -18,6 +19,7 @@ export default async function MesCapPage() {
   const brouillons = chef ? projets.filter((projet) => projet.status === 'BROUILLON') : []
   const archives = projets.filter((projet) => projet.status === 'ARCHIVE')
 
+  const recoltes = await recoltesParCap(db, projets)
   const boards = Object.fromEntries(
     await Promise.all(projets.map(async (projet) => [projet.id, await listBoard(db, projet.id)] as const)),
   )
@@ -56,7 +58,13 @@ export default async function MesCapPage() {
           </p>
         ) : (
           vivants.map((projet) => (
-            <CapCard key={projet.id} projet={projet} board={boards[projet.id]} currentUserId={user.id} />
+            <CapCard
+              key={projet.id}
+              projet={projet}
+              board={boards[projet.id]}
+              currentUserId={user.id}
+              recoltes={recoltes.get(projet.id)}
+            />
           ))
         )}
       </section>

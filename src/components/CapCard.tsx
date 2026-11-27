@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { Icone } from '@/components/Icone'
+import { RecoltesMini } from '@/components/RecoltesMini'
+import type { StretchGoal } from '@/lib/domain/stretchGoals'
 import { PHASES, type Phase } from '@/lib/domain/types'
 import { couvertureUrl } from '@/lib/ui/apparenceBadge'
 import { PHASE_STYLES, phaseProgress } from '@/lib/ui/phases'
@@ -15,10 +17,11 @@ interface Props {
   projet: { id: string; title: string; currentPhase: string; coverName: string | null }
   board: Record<Phase, { status: string; assignments: { user: { id: string } }[] }[]>
   currentUserId: string
+  recoltes?: { collectedCents: number; goals: StretchGoal[] }
 }
 
 /** Un CAP en cours : où on en est sur le chemin, et ce qui m'attend. */
-export function CapCard({ projet, board, currentUserId }: Props) {
+export function CapCard({ projet, board, currentUserId, recoltes }: Props) {
   const courante = projet.currentPhase as Phase
   const indexCourant = PHASES.indexOf(courante)
   const taches = PHASES.flatMap((p) => board[p])
@@ -46,6 +49,7 @@ export function CapCard({ projet, board, currentUserId }: Props) {
           />
         </div>
       ) : null}
+      {recoltes ? <RecoltesMini {...recoltes} /> : null}
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

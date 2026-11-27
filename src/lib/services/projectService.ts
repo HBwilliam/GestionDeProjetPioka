@@ -27,6 +27,8 @@ export async function createProject(db: Db, actor: Actor, input: CreateProjectIn
       description: input.description?.trim() ?? '',
       status: 'BROUILLON',
       coverName: input.coverName ?? null,
+      // Un nouveau CAP part sans palier : chacun a les siens.
+      stretchGoals: '[]',
     },
   })
 }

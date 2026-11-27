@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import { useId, useState } from 'react'
 import { Picto } from '@/components/sgdf/Picto'
 import { formatEuros } from '@/lib/domain/money'
 import { type StretchGoal, stretchProgress } from '@/lib/domain/stretchGoals'
@@ -6,7 +9,9 @@ import { type StretchGoal, stretchProgress } from '@/lib/domain/stretchGoals'
 interface Props {
   collectedCents: number
   goals: StretchGoal[]
-  /** Le super admin voit un lien vers les réglages des paliers. */
+  /** Le CAP de cette barre. */
+  project: { id: string; title: string }
+  /** Les chefs voient un lien vers le réglage des paliers. */
   canEdit?: boolean
 }
 
@@ -20,24 +25,46 @@ function ancrage(percent: number) {
   return '-translate-x-1/2'
 }
 
-/** Barre des récoltes des extra jobs, jalonnée d'un drapeau par palier. */
-export function RecoltesBar({ collectedCents, goals, canEdit = false }: Props) {
+/**
+ * Barre des récoltes d'un CAP, jalonnée d'un drapeau par palier. Un appui
+ * déplie la liste des paliers : ce que chacun débloque, et ce qui est atteint.
+ */
+export function RecoltesBar({ collectedCents, goals, project, canEdit = false }: Props) {
   const progress = stretchProgress(collectedCents, goals)
   const hasGoals = progress.markers.length > 0
+  const [ouvert, setOuvert] = useState(false)
+  const panneau = useId()
 
   return (
-    <section aria-label="Nos récoltes" className="rounded-xl border border-trait bg-carte p-4">
+    <section aria-label={`Récoltes de ${project.title}`} className="rounded-xl border border-trait bg-carte">
+      <button
+        type="button"
+        onClick={() => setOuvert((o) => !o)}
+        aria-expanded={ouvert}
+        aria-controls={panneau}
+        className="block w-full p-4 text-left"
+      >
       <div className="flex items-end justify-between gap-3">
-        <div>
-          <h2 className="panneau text-[11px] text-encre-douce">Nos récoltes</h2>
+        <div className="min-w-0">
+          <h2 className="panneau truncate text-[11px] text-encre-douce">Nos récoltes · {project.title}</h2>
           <p className="panneau-titre text-3xl tabular-nums">{formatEuros(collectedCents)}</p>
         </div>
-        {progress.next ? (
-          <p className="text-right text-xs leading-snug text-encre-douce">
-            Prochain palier
-            <span className="block font-bold text-encre">{progress.next.label}</span>
-          </p>
-        ) : null}
+        <div className="flex shrink-0 items-end gap-2">
+          {progress.next ? (
+            <p className="text-right text-xs leading-snug text-encre-douce">
+              Prochain palier
+              <span className="block font-bold text-encre">{progress.next.label}</span>
+            </p>
+          ) : null}
+          <span
+            aria-hidden
+            className={`mb-0.5 grid size-6 place-items-center rounded-full bg-surface-haute text-encre-douce transition-transform ${ouvert ? 'rotate-180' : ''}`}
+          >
+            <svg viewBox="0 0 12 12" className="size-3">
+              <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </span>
+        </div>
       </div>
 
       {hasGoals ? (
@@ -102,17 +129,47 @@ export function RecoltesBar({ collectedCents, goals, canEdit = false }: Props) {
         </>
       ) : (
         <p className="mt-1 text-xs text-encre-douce">
-          gagnés en extra jobs pour nos CAP en cours
-          {canEdit ? (
-            <>
-              {' · '}
-              <Link href="/parametres" className="font-bold text-accent underline">
-                poser des paliers
-              </Link>
-            </>
-          ) : null}
+          gagnés en extra jobs pour ce CAP · touche pour les paliers
         </p>
       )}
+      </button>
+
+      {ouvert ? (
+        <div id={panneau} className="border-t border-trait px-4 pt-3 pb-4">
+          {hasGoals ? (
+            <ol className="flex flex-col gap-2">
+              {progress.markers.map((m) => (
+                <li key={m.amountCents} className="flex items-center gap-3 text-sm">
+                  <span
+                    className={`grid size-7 shrink-0 place-items-center rounded-full ${
+                      m.reached ? 'bg-accent text-sur-accent' : 'border-2 border-dashed border-trait text-trait'
+                    }`}
+                  >
+                    <Picto nom="drapeau" taille={14} />
+                  </span>
+                  <span className={`min-w-0 flex-1 ${m.reached ? 'font-bold' : ''}`}>{m.label}</span>
+                  <span className={`shrink-0 tabular-nums ${m.reached ? 'text-accent-encre' : 'text-encre-douce'}`}>
+                    {m.reached ? 'atteint · ' : ''}
+                    {court(m.amountCents)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="text-sm text-encre-douce">Pas encore de palier pour ce CAP.</p>
+          )}
+          <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs">
+            <Link href={`/cap/${project.id}`} className="panneau text-accent">
+              Voir le CAP →
+            </Link>
+            {canEdit ? (
+              <Link href="/pilotage" className="panneau text-encre-douce underline">
+                Régler les paliers
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </section>
   )
 }

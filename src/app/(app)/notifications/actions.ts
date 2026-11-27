@@ -13,7 +13,7 @@ export async function markAllReadAction(): Promise<FormState> {
   } catch (error) {
     return toFormError(error)
   }
-  revalidatePath('/notifications')
-  revalidatePath('/accueil')
+  // Toute l'appli : la pastille de la cloche et celle de la barre du bas s'éteignent.
+  revalidatePath('/', 'layout')
   return { success: 'Tout est lu.' }
 }

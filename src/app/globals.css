@@ -454,3 +454,10 @@ select {
     animation: none;
   }
 }
+
+/* Appli installée en plein écran : rien sous l'encoche ni sous la caméra. */
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}

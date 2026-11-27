@@ -1,33 +1,30 @@
 import { PageHeader } from '@/components/PageHeader'
 import { ScaleForm } from '@/components/ScaleForm'
-import { StretchGoalsForm } from '@/components/StretchGoalsForm'
 import Link from 'next/link'
 import { Ecusson } from '@/components/Ecusson'
 import { requireSuperAdmin } from '@/lib/auth/guard'
 import { db } from '@/lib/db'
-import { getScale, getStretchGoals } from '@/lib/services/settingsService'
+import { getScale } from '@/lib/services/settingsService'
 import { apparenceBadge } from '@/lib/ui/apparenceBadge'
 
 export default async function ParametresPage() {
   await requireSuperAdmin()
-  const [scale, goals, badges] = await Promise.all([
+  const [scale, badges] = await Promise.all([
     getScale(db),
-    getStretchGoals(db),
     db.badge.findMany({ orderBy: { sortOrder: 'asc' } }),
   ])
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader picto="engrenage" surtitre="Administration" titre="Paramètres" retour={{ href: '/profil', label: 'Profil' }} description="Paliers des récoltes, barème des points et badges." />
+      <PageHeader picto="engrenage" surtitre="Administration" titre="Paramètres" retour={{ href: '/profil', label: 'Profil' }} description="Barème des points et badges." />
 
-      <section>
-        <h2 className="panneau-titre mb-2 text-lg">Paliers des récoltes</h2>
-        <p className="mb-2 text-sm text-encre-douce">
-          Chaque palier pose un fanion sur la barre des récoltes de l&apos;accueil. Le dernier palier marque
-          le bout de la barre.
-        </p>
-        <StretchGoalsForm goals={goals} />
-      </section>
+      <p className="rounded-xl border border-dashed border-trait p-3 text-sm text-encre-douce">
+        Les paliers des récoltes se règlent maintenant CAP par CAP, dans le{' '}
+        <Link href="/pilotage" className="font-bold text-accent underline">
+          pilotage
+        </Link>
+        .
+      </p>
 
       <section>
         <h2 className="panneau-titre mb-2 text-lg">Barème des points</h2>

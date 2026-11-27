@@ -8,10 +8,9 @@ import { db } from '@/lib/db'
 import { parisDateTime, parseMonth, shiftMonth } from '@/lib/domain/agenda'
 import { PHASES, isChef, type Phase } from '@/lib/domain/types'
 import { listEvents, listUpcomingEvents } from '@/lib/services/eventService'
-import { totalCollected } from '@/lib/services/extraJobService'
 import { listNotifications } from '@/lib/services/notificationService'
 import { listLiveProjects } from '@/lib/services/projectService'
-import { getStretchGoals } from '@/lib/services/settingsService'
+import { recoltesAccueil } from '@/lib/services/recoltesService'
 import { listBoard } from '@/lib/services/taskService'
 import { PHASE_STYLES, STATUS_LABELS } from '@/lib/ui/phases'
 import { salutation } from '@/lib/ui/salutation'
@@ -26,11 +25,10 @@ export default async function AccueilPage({ searchParams }: { searchParams: Sear
   const debut = parisDateTime(`${year}-${String(month).padStart(2, '0')}-01`)!
   const fin = parisDateTime(`${shiftMonth(year, month, 1)}-01`)!
 
-  const [notifications, projets, cagnotte, paliers, events, prochains] = await Promise.all([
+  const [notifications, projets, recoltes, events, prochains] = await Promise.all([
     listNotifications(db, user.id, 10),
     listLiveProjects(db),
-    totalCollected(db, user),
-    getStretchGoals(db),
+    recoltesAccueil(db, user),
     listEvents(db, user, new Date(debut.getTime() - 7 * 864e5), new Date(fin.getTime() + 7 * 864e5)),
     listUpcomingEvents(db, user, 3),
   ])
@@ -68,7 +66,7 @@ export default async function AccueilPage({ searchParams }: { searchParams: Sear
         </Link>
       </header>
 
-      <RecoltesBar collectedCents={cagnotte} goals={paliers} canEdit={user.role === 'SUPER_ADMIN'} />
+      {recoltes ? <RecoltesBar {...recoltes} canEdit={isChef(user)} /> : null}
 
       <Calendrier
         year={year}

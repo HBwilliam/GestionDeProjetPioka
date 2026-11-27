@@ -14,7 +14,9 @@ import {
   setPhase,
   setProjectCover,
 } from '@/lib/services/projectService'
+import { setProjectGoals } from '@/lib/services/recoltesService'
 import { deletePhoto, fichierDuFormulaire, storeImage } from '@/lib/storage'
+import { lirePaliers } from '@/lib/ui/lirePaliers'
 
 function rafraichir(projectId: string) {
   revalidatePath('/pilotage')
@@ -110,4 +112,17 @@ export async function deleteAction(projectId: string): Promise<FormState> {
   revalidatePath('/pilotage')
   revalidatePath('/cap', 'layout')
   redirect('/pilotage')
+}
+
+export async function setGoalsAction(projectId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const chef = await requireChef()
+  try {
+    await setProjectGoals(db, chef, projectId, lirePaliers(formData))
+  } catch (error) {
+    return toFormError(error)
+  }
+  rafraichir(projectId)
+  revalidatePath('/accueil')
+  revalidatePath('/cap')
+  return { success: 'Paliers enregistrés pour ce CAP.' }
 }
