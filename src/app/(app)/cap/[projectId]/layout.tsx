@@ -77,7 +77,8 @@ export default async function CapLayout({
         ]
           .filter(Boolean)
           .join(' · ')}
-      >
+        sousEntete={
+          <>
         {couverture ? (
           // La couverture en bandeau, sous le titre : présente sans prendre la page.
           <div className="mt-1 h-20 overflow-hidden rounded-xl bg-surface-haute sm:h-28">
@@ -90,7 +91,9 @@ export default async function CapLayout({
             <RecoltesMini collectedCents={recolte.collectedCents} goals={recolte.goals} />
           </div>
         ) : null}
-      </PageHeader>
+          </>
+        }
+      />
 
       <OngletsProjet projectId={project.id} />
 

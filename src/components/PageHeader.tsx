@@ -17,17 +17,19 @@ interface Props {
   retour?: { href: string; label: string }
   /** Bouton ou lien à droite du titre. */
   action?: ReactNode
-  /** Contenu ajouté sous la description (pastilles d'état…). */
+  /** Contenu ajouté sous la description (pastilles d'état…), fixe avec l'en-tête. */
   children?: ReactNode
+  /** Contenu sous l'en-tête qui, lui, défile avec la page (couverture d'un CAP…). */
+  sousEntete?: ReactNode
 }
 
 /**
  * En-tête commun à toutes les pages : même place, même typographie, même
  * pastille. Le titre au pinceau de la charte, souligné d'un trait de feutre.
- * Le titre reste collé en haut de l'écran ; la description et le reste
- * défilent dessous avec la page.
+ * Tout l'en-tête (titre, description, pastilles) reste collé en haut de
+ * l'écran ; seul `sousEntete` défile avec la page.
  */
-export function PageHeader({ titre, surtitre, description, picto, retour, action, children }: Props) {
+export function PageHeader({ titre, surtitre, description, picto, retour, action, children, sousEntete }: Props) {
   return (
     <>
     <EnTeteFixe className="flex flex-col gap-2 pt-1">
@@ -53,14 +55,12 @@ export function PageHeader({ titre, surtitre, description, picto, retour, action
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
+
+      {description ? <p className="text-sm leading-snug text-encre-douce">{description}</p> : null}
+      {children}
     </EnTeteFixe>
 
-    {description || children ? (
-      <div className="-mt-1 flex flex-col gap-2">
-        {description ? <p className="text-sm leading-snug text-encre-douce">{description}</p> : null}
-        {children}
-      </div>
-    ) : null}
+    {sousEntete ? <div className="-mt-1 flex flex-col gap-2">{sousEntete}</div> : null}
     </>
   )
 }

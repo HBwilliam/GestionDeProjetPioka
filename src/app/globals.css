@@ -463,7 +463,7 @@ body {
 }
 
 /* En-tête collé : opaque, pleine largeur, sous l'encoche ; le contenu défile
-   dessous et s'efface en passant sous son bord. */
+   dessous, coupé net à son bord. */
 .entete-fixe {
   position: sticky;
   top: env(safe-area-inset-top);
@@ -473,15 +473,6 @@ body {
   padding-bottom: 0.5rem;
   background: var(--surface);
 }
-.entete-fixe::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  top: 100%;
-  height: 1.25rem;
-  background: linear-gradient(var(--surface) 15%, color-mix(in oklab, var(--surface) 60%, transparent) 50%, transparent);
-  pointer-events: none;
-}
 /* La bande de l'encoche, toujours opaque : rien ne passe derrière la caméra. */
 .bande-encoche {
   position: fixed;
@@ -490,4 +481,16 @@ body {
   z-index: 40;
   height: env(safe-area-inset-top);
   background: var(--surface);
+}
+
+/* Pas d'étirement ni de rebond quand on tire au bout de la page. */
+html,
+body {
+  overscroll-behavior: none;
+}
+/* Page d'un seul écran (le parcours) : la page elle-même ne défile pas. */
+html.page-fixe,
+html.page-fixe body {
+  overflow: hidden;
+  height: 100%;
 }
