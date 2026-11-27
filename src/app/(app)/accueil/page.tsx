@@ -40,8 +40,10 @@ export default async function AccueilPage({ searchParams }: { searchParams: Sear
       .map((task) => ({ task, projet })),
   )
 
-  const nonLues = notifications.filter((n) => !n.readAt).length
-  const fete = notifications.find((n) => !n.readAt && ['TACHE_VALIDEE', 'BADGE'].includes(n.type))
+  // Pastille : ni vues dans la liste, ni ouvertes.
+  const nouvelles = notifications.filter((n) => !n.readAt && !n.seenAt)
+  const nonLues = nouvelles.length
+  const fete = nouvelles.find((n) => ['TACHE_VALIDEE', 'BADGE'].includes(n.type))
 
   return (
     <div className="flex flex-col gap-5">

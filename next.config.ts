@@ -10,7 +10,12 @@ const nextConfig: NextConfig = {
   // n'y trouverait pas le manifeste, et l'appli ne serait pas installable.
   htmlLimitedBots: /.*/,
   serverExternalPackages: ['@prisma/client', '@node-rs/argon2', 'sharp'],
-  experimental: { serverActions: { bodySizeLimit: '30mb' } },
+  experimental: {
+    serverActions: { bodySizeLimit: '30mb' },
+    // Une page déjà vue se rouvre aussitôt depuis le navigateur pendant 30 s
+    // (les actions de l'utilisateur la rafraîchissent quand même).
+    staleTimes: { dynamic: 30, static: 180 },
+  },
 }
 
 export default nextConfig

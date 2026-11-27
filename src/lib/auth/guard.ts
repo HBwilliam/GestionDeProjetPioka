@@ -1,14 +1,16 @@
 import { cookies } from 'next/headers'
+import { cache } from 'react'
 import { redirect } from 'next/navigation'
 import { db } from '@/lib/db'
 import { isChef } from '@/lib/domain/types'
 import { SESSION_COOKIE, readSession, type SessionUser } from './session'
 
-export async function getCurrentUser(): Promise<SessionUser | null> {
+/** Une seule lecture de la session par requête, même si la mise en page et la page la demandent. */
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value
   if (!token) return null
   return readSession(db, token)
-}
+})
 
 /** Session valide exigée. Un changement de mot de passe en attente détourne vers le profil. */
 export async function requireUser(options: { allowPasswordChange?: boolean } = {}): Promise<SessionUser> {

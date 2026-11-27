@@ -3,7 +3,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { requireUser } from '@/lib/auth/guard'
 import { db } from '@/lib/db'
 import { listNotifications } from '@/lib/services/notificationService'
-import { markAllReadAction } from './actions'
+import { markAllReadAction, markAllSeenAction, markReadAction } from './actions'
 
 export default async function NotificationsPage() {
   const user = await requireUser()
@@ -17,10 +17,12 @@ export default async function NotificationsPage() {
         surtitre="Pour toi"
         titre="Notifications"
         retour={{ href: '/accueil', label: 'Accueil' }}
-        description={nonLues > 0 ? `${nonLues} nouvelle${nonLues > 1 ? 's' : ''}` : 'Tout est lu.'}
+        description={nonLues > 0 ? `${nonLues} non lue${nonLues > 1 ? 's' : ''}` : 'Tout est lu.'}
       />
       <ListeNotifications
-        marquerLues={markAllReadAction}
+        marquerVues={markAllSeenAction}
+        marquerLue={markReadAction}
+        toutMarquerLu={markAllReadAction}
         notifications={notifications.map((n) => ({
           id: n.id,
           message: n.message,

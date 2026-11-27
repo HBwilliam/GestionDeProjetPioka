@@ -246,6 +246,9 @@ model Notification {
   type      String
   message   String
   link      String    @default("/accueil")
+  /// Vue dans la liste (la pastille de la cloche s'éteint).
+  seenAt    DateTime?
+  /// Ouverte (touchée) : elle n'est plus en gras.
   readAt    DateTime?
   createdAt DateTime  @default(now())
 

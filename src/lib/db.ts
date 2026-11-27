@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { type Backend, FileBackend } from '@/lib/data/backend'
 import { createDb } from '@/lib/data/client'
+import { CacheRequeteBackend } from '@/lib/data/cacheRequete'
 import { DynamoBackend, dynamoClient } from '@/lib/data/dynamoBackend'
 
 /**
@@ -20,7 +21,7 @@ const globalForDb = globalThis as unknown as { capDb?: PrismaClient }
 // Un client au contrat de PrismaClient : les services n'ont pas à savoir où
 // sont les données. Un seul par processus : le rechargement à chaud réévalue ce module,
 // et sur Amplify une fonction « chaude » sert plusieurs requêtes.
-export const db = globalForDb.capDb ?? createDb(backendFromEnv())
+export const db = globalForDb.capDb ?? createDb(new CacheRequeteBackend(backendFromEnv()))
 globalForDb.capDb = db
 
 /** Client ou client de transaction : ce que les services acceptent. */
