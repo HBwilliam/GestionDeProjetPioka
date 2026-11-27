@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, Suspense } from 'react'
+import { BarreNavigation } from '@/components/BarreNavigation'
 import { NavBar } from '@/components/NavBar'
+import { PleinEcran } from '@/components/PleinEcran'
 import type { Actor } from '@/lib/domain/types'
 import { isChef } from '@/lib/domain/types'
 
@@ -11,6 +13,10 @@ import { isChef } from '@/lib/domain/types'
 export function AppShell({ user, unread, children }: { user: Actor; unread: number; children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-surface pb-24 text-encre">
+      <Suspense fallback={null}>
+        <BarreNavigation />
+      </Suspense>
+      <PleinEcran />
       <main className="mx-auto max-w-3xl px-4 py-5">{children}</main>
       <NavBar role={user.role} isChef={isChef(user)} unread={unread} />
     </div>

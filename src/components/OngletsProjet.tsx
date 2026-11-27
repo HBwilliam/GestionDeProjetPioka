@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { usePrechargement } from '@/lib/ui/prechargement'
 
 const ONGLETS = [
   { label: 'Tâches', chemin: '', aussi: ['/tache/', '/taches'] },
@@ -17,6 +18,7 @@ const ONGLETS = [
 export function OngletsProjet({ projectId }: { projectId: string }) {
   const chemin = usePathname()
   const racine = `/cap/${projectId}`
+  const precharger = usePrechargement(ONGLETS.map((o) => racine + o.chemin))
 
   const actif = (o: (typeof ONGLETS)[number]) =>
     o.chemin === ''
@@ -35,6 +37,8 @@ export function OngletsProjet({ projectId }: { projectId: string }) {
             <li key={o.label} className="flex-1">
               <Link
                 href={racine + o.chemin}
+                prefetch
+                onPointerDown={() => precharger(racine + o.chemin)}
                 aria-current={on ? 'page' : undefined}
                 className={`panneau relative block py-3 text-center text-[11px] transition-colors ${
                   on ? 'text-accent' : 'text-encre-douce hover:text-encre'

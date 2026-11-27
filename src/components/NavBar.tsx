@@ -2,9 +2,11 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { Icone, type NomIcone } from '@/components/Icone'
 import { Picto } from '@/components/sgdf/Picto'
 import type { AppRole } from '@/lib/domain/types'
+import { usePrechargement } from '@/lib/ui/prechargement'
 
 interface Props {
   role: AppRole
@@ -23,7 +25,11 @@ interface Entree {
  * moins souvent (pilotage, comptes, membres, paramètres) est sur le Profil.
  */
 export function NavBar({ isChef, unread }: Props) {
-  const chemin = usePathname()
+  const vraiChemin = usePathname()
+  // L'onglet touché s'allume tout de suite, sans attendre que la page arrive.
+  const [vise, setVise] = useState<string | null>(null)
+  useEffect(() => setVise(null), [vraiChemin])
+  const chemin = vise ?? vraiChemin
   const actif = (href: string) => chemin === href || chemin.startsWith(`${href}/`)
 
   const gauche: Entree[] = [
@@ -37,10 +43,18 @@ export function NavBar({ isChef, unread }: Props) {
     { href: '/profil', label: 'Profil', icone: 'personne' },
   ]
 
+  const precharger = usePrechargement([...gauche, ...droite].map((e) => e.href).concat('/accueil'))
+  const toucher = (href: string) => ({
+    onPointerDown: () => precharger(href),
+    onClick: () => setVise(href),
+  })
+
   const lien = (entree: Entree) => (
     <li key={entree.href} className="flex-1">
       <Link
         href={entree.href}
+        prefetch
+        {...toucher(entree.href)}
         aria-current={actif(entree.href) ? 'page' : undefined}
         className={`flex flex-col items-center gap-1 px-1 pt-2.5 pb-2 transition-colors ${
           actif(entree.href) ? 'text-accent' : 'text-encre-douce hover:text-encre'
@@ -62,6 +76,8 @@ export function NavBar({ isChef, unread }: Props) {
         <li className="relative flex flex-1 justify-center">
           <Link
             href="/accueil"
+            prefetch
+            {...toucher('/accueil')}
             aria-label="Accueil"
             aria-current={accueilActif ? 'page' : undefined}
             className={`absolute -top-6 grid size-16 place-items-center rounded-full border-4 border-surface shadow-lg transition-transform hover:scale-105 ${

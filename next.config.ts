@@ -12,9 +12,11 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['@prisma/client', '@node-rs/argon2', 'sharp'],
   experimental: {
     serverActions: { bodySizeLimit: '30mb' },
-    // Une page déjà vue se rouvre aussitôt depuis le navigateur pendant 30 s
-    // (les actions de l'utilisateur la rafraîchissent quand même).
-    staleTimes: { dynamic: 30, static: 180 },
+    // Pas de page « vue » resservie telle quelle (dynamic : 0). Les onglets
+    // préchargés (barre du bas, onglets d'un CAP) restent bons 15 s, et sont
+    // rechargés à chaque changement de page : un appui les affiche aussitôt,
+    // avec des données d'il y a quelques secondes au plus.
+    staleTimes: { dynamic: 0, static: 15 },
   },
 }
 
