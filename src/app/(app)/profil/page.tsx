@@ -72,7 +72,7 @@ export default async function ProfilPage() {
 
   return (
     <div className="flex flex-col gap-7">
-      <header className="courbes dechire-bas -mx-4 -mt-5 flex items-center gap-4 bg-bandeau px-5 pt-7 pb-9 text-sur-bandeau">
+      <header className="courbes dechire-bas sticky top-[env(safe-area-inset-top)] z-[15] -mx-4 -mt-5 flex items-center gap-4 bg-bandeau px-5 pt-7 pb-9 text-sur-bandeau">
         <div className="grid size-24 shrink-0 place-items-center rounded-full bg-sur-bandeau text-bandeau shadow-[0_0_0_4px_color-mix(in_oklab,var(--sur-bandeau)_35%,transparent)]">
           <p className="flex flex-col items-center leading-none">
             <span className="brush text-4xl tabular-nums">{score}</span>{' '}

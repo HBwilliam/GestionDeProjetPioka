@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Calendrier } from '@/components/Calendrier'
 import { Celebration } from '@/components/Celebration'
+import { EnTeteFixe } from '@/components/EnTeteFixe'
 import { Icone } from '@/components/Icone'
 import { RecoltesBar } from '@/components/RecoltesBar'
 import { requireUser } from '@/lib/auth/guard'
@@ -49,7 +50,7 @@ export default async function AccueilPage({ searchParams }: { searchParams: Sear
     <div className="flex flex-col gap-5">
       <Celebration trigger={fete?.id ?? null} />
 
-      <header className="flex items-end justify-between gap-3 pt-1">
+      <EnTeteFixe className="flex items-end justify-between gap-3 pt-1">
         <div className="min-w-0">
           <p className="panneau text-[11px] text-encre-douce">{salutation()}</p>
           <h1 className="brush truncate text-4xl leading-none text-accent">{user.displayName}</h1>
@@ -66,7 +67,7 @@ export default async function AccueilPage({ searchParams }: { searchParams: Sear
             </span>
           ) : null}
         </Link>
-      </header>
+      </EnTeteFixe>
 
       {recoltes ? <RecoltesBar {...recoltes} canEdit={isChef(user)} /> : null}
 

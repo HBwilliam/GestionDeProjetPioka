@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { EnTeteFixe } from '@/components/EnTeteFixe'
 import { Icone } from '@/components/Icone'
 import { Picto } from '@/components/sgdf/Picto'
 import type { NomPicto } from '@/components/sgdf/pictos'
@@ -23,10 +24,13 @@ interface Props {
 /**
  * En-tête commun à toutes les pages : même place, même typographie, même
  * pastille. Le titre au pinceau de la charte, souligné d'un trait de feutre.
+ * Le titre reste collé en haut de l'écran ; la description et le reste
+ * défilent dessous avec la page.
  */
 export function PageHeader({ titre, surtitre, description, picto, retour, action, children }: Props) {
   return (
-    <header className="flex flex-col gap-2 pt-1">
+    <>
+    <EnTeteFixe className="flex flex-col gap-2 pt-1">
       {retour ? (
         <Link
           href={retour.href}
@@ -49,9 +53,14 @@ export function PageHeader({ titre, surtitre, description, picto, retour, action
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
+    </EnTeteFixe>
 
-      {description ? <p className="text-sm leading-snug text-encre-douce">{description}</p> : null}
-      {children}
-    </header>
+    {description || children ? (
+      <div className="-mt-1 flex flex-col gap-2">
+        {description ? <p className="text-sm leading-snug text-encre-douce">{description}</p> : null}
+        {children}
+      </div>
+    ) : null}
+    </>
   )
 }

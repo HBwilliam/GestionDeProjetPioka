@@ -28,7 +28,7 @@ export function OngletsProjet({ projectId }: { projectId: string }) {
   return (
     <nav
       aria-label="Parties du CAP"
-      className="sticky top-0 z-10 -mx-4 border-b border-trait bg-surface/95 px-4 backdrop-blur"
+      className="sticky top-[calc(env(safe-area-inset-top)+var(--entete-h,0px))] z-[14] -mx-4 -mt-2 border-b border-trait bg-surface px-4"
     >
       <ul className="flex">
         {ONGLETS.map((o) => {

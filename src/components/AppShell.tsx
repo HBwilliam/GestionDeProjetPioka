@@ -17,6 +17,7 @@ export function AppShell({ user, unread, children }: { user: Actor; unread: numb
         <BarreNavigation />
       </Suspense>
       <PleinEcran />
+      <div aria-hidden className="bande-encoche" />
       <main className="mx-auto max-w-3xl px-4 py-5">{children}</main>
       <NavBar role={user.role} isChef={isChef(user)} unread={unread} />
     </div>
