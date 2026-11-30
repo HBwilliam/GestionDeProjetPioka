@@ -31,9 +31,11 @@ export default async function ParcoursPage() {
   const prenom = user.displayName.split(' ')[0]
 
   return (
-    // Hauteur de l'écran moins la barre du bas, les marges et l'encoche : la
-    // page ne défile pas, c'est la route qui défile, de côté.
-    <div className="flex h-[calc(100dvh-8.5rem-env(safe-area-inset-top))] flex-col gap-3">
+    // Hauteur de l'écran moins tout ce qui l'entoure : marge du haut
+    // (--main-pt), marge du bas et place de la barre de navigation (7,25 rem),
+    // encoche et barre de gestes. La page ne défile pas, c'est la route qui
+    // défile, de côté.
+    <div className="flex h-[calc(100dvh-var(--main-pt)-7.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3">
       <PageFixe />
       <PageHeader picto="trek" surtitre="Ton parcours" titre={`La route de ${prenom}`} />
 

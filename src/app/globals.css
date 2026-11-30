@@ -489,8 +489,31 @@ body {
   overscroll-behavior: none;
 }
 /* Page d'un seul écran (le parcours) : la page elle-même ne défile pas. */
-html.page-fixe,
-html.page-fixe body {
+/* Seulement <html> : verrouiller aussi <body> en ferait un conteneur de
+   défilement à lui, que le navigateur peut décaler sous l'en-tête collé. */
+html.page-fixe {
   overflow: hidden;
-  height: 100%;
+}
+
+/* Marge du haut des pages. Dans le navigateur, un peu d'air sous la barre
+   d'adresse. Dans l'appli installée, l'en-tête part du haut de l'écran et y
+   reste : sa marge est à l'intérieur, il ne bouge pas quand on fait défiler. */
+:root {
+  --main-pt: 1.25rem;
+}
+@media (display-mode: fullscreen), (display-mode: standalone) {
+  :root {
+    --main-pt: 0px;
+  }
+  .entete-fixe {
+    padding-top: 0.75rem;
+  }
+}
+/* Même chose quand le script a reconnu l'appli installée (repli si la media
+   query n'est pas prise en charge). */
+html.appli {
+  --main-pt: 0px;
+}
+html.appli .entete-fixe {
+  padding-top: 0.75rem;
 }

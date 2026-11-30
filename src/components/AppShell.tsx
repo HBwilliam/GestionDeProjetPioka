@@ -12,13 +12,13 @@ import { isChef } from '@/lib/domain/types'
  */
 export function AppShell({ user, unread, children }: { user: Actor; unread: number; children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-surface pb-24 text-encre">
+    <div className="min-h-[calc(100dvh-env(safe-area-inset-top))] bg-surface pb-24 text-encre">
       <Suspense fallback={null}>
         <BarreNavigation />
       </Suspense>
       <PleinEcran />
       <div aria-hidden className="bande-encoche" />
-      <main className="mx-auto max-w-3xl px-4 py-5">{children}</main>
+      <main className="mx-auto max-w-3xl px-4 pt-[var(--main-pt)] pb-5">{children}</main>
       <NavBar role={user.role} isChef={isChef(user)} unread={unread} />
     </div>
   )
